@@ -158,7 +158,7 @@ server {
 
 Without explicit network and volume configuration, services cannot reliably find each other and data disappears when containers stop.
 
-**Step 1.** Add the top-level `networks` and `volumes` definitions to the bottom of `week-2/docker-compose.yml`.
+**Step 1.** Add the top-level `networks` and `volumes` definitions to the bottom of `week-2/docker-compose.yml`. Ensure that these definitions should not be dented on the same level as services. Otherwise, you will encounter errors while attempting to spin up your container later.
 
 ```yaml
 networks:
@@ -199,7 +199,7 @@ Wait 30 seconds for health checks to run before checking status.
 docker compose ps
 ```
 
-All three containers should show `healthy` in the Status column. If any show `starting` after 60 seconds, check the logs for that service.
+All three containers should show `running` in the Status column. If any show `starting` after 60 seconds, check the logs for that service. You will notice that only two of the three containers show as healthy (`postgresql` & `flask`). This is okay as long `nginx` should as running, as the `nginx` does not have a health check associated with in our `docker-compose.yml`.
 
 **Step 5.** If any container is not healthy, check its logs to find the error.
 
@@ -315,7 +315,7 @@ Create `ansible/roles/app-stack/tasks/main.yml`:
 
 The `force: no` on the copy task means the playbook will create `.env` from the example if it does not exist, but will not overwrite an existing `.env`.
 
-**Step 3.** Add the new role to `ansible/site.yml`. Open the file and append a second play below the existing baseline play.
+**Step 3.** Add the new role to `ansible/site.yml`. Ensure that the newly created role does not have indentations before it and it should be the same level as the baseline environment setup (at the top of the file). Open the file and append a second play below the existing baseline play.
 
 ```yaml
 - name: Deploy application stack
@@ -336,8 +336,19 @@ ansible-galaxy collection install community.docker
 **Step 5.** Run the full playbook to confirm both plays execute without error.
 
 ```bash
-ansible-playbook -i ansible/inventory ansible/site.yml
+ansible-playbook -i ansible/inventory ansible/site.yml -K
 ```
+> **Why the -K at the end?** Several tasks in this playbook need root/admin privileges: installing packages, managing the Docker service, etc. (that's what become: yes means in the playbook). Ansible needs your sudo password to be allowed to do that, the same way you'd type your password for a regular sudo command in the terminal. `-K` stands for "ask for the BECOME password." It tells Ansible to pause at the start and prompt you for that password, so it can use it whenever a task needs elevated privileges.
+
+> Note: Don't run this as sudo ansible-playbook ... instead. That runs the entire Ansible program as root, which can cause it to look in the wrong place for things like installed collections and break with confusing errors. -K is the correct way to hand Ansible your password only when a specific task needs it.
+
+**What to do when you see BECOME password:**
+
+BECOME password:
+
+Just type your own login password (the same one you use for sudo on this machine) and press Enter. Note that Linux terminals don't show any characters or dots while you type a password. That's normal, it's not frozen. Type it carefully and hit Enter.
+
+If you mistype it, the playbook will fail early with a permissions/authentication error. Just rerun the command and try again. 
 
 Check the `PLAY RECAP` section. Both plays should show `failed=0` and `unreachable=0`.
 
@@ -372,7 +383,9 @@ Compare `docker system df` output to your Week 1 baseline. You should now see im
 
 ### Validation Checks
 
-#### Validation Check: All Three Services Are Healthy
+**QAs:** While you're running through the validation checks, ensure that you are checking them off in the "qa-report-1.md" file in the `docs/` directory of your repository and taking screenshots when necessary to put in your team's Google Docs.
+
+#### Validation Check: All Three Services Are Running, 2 Are Healthy
 
 Run from inside the `week-2/` directory:
 
@@ -380,14 +393,14 @@ Run from inside the `week-2/` directory:
 docker compose ps
 ```
 
-Expected output shows three rows, each with `healthy` in the Status column. If a service shows `starting` after 60 seconds: run `docker compose logs [service-name]`.
+Expected output shows three rows, each showing as `running` in the Status column. `flask` and `postgresql` should show as `healthy` in their status. If a service shows `starting` after 60 seconds: run `docker compose logs [service-name]`.
 
-**Take a screenshot of `docker compose ps` showing all three services with `healthy` status. Add it to your team's Google Doc.**
+**Take a screenshot of `docker compose ps` showing all three services with `running` status. Two of the containers should have the `healthy` status. Add it to your team's Google Doc.**
 
 #### Validation Check: Nginx Is Reachable on the Mapped Port
 
 ```bash
-curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/
+curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/health
 ```
 
 Expected output: `200`. If you see `000` or `Connection refused`: Nginx is not running or the port mapping is wrong.
@@ -403,7 +416,7 @@ Create a test incident, restart the database container only, retrieve all incide
 #### Validation Check: Ansible Playbook Runs Clean
 
 ```bash
-ansible-playbook -i ansible/inventory ansible/site.yml
+ansible-playbook -i ansible/inventory ansible/site.yml -K
 ```
 
 Expected: `PLAY RECAP` shows `failed=0` and `unreachable=0` for both plays.
@@ -413,10 +426,20 @@ Expected: `PLAY RECAP` shows `failed=0` and `unreachable=0` for both plays.
 #### Validation Check: Check Script Passes
 
 ```bash
+chmod +x scripts/check-week2.sh
 ./scripts/check-week2.sh
 ```
 
 **Take a screenshot of `./scripts/check-week2.sh` passing. Add it to your team's Google Doc.**
+
+Ensure everything is pushed to your team's GitHub repository with the following commands:
+```
+git add .
+git commit -m "your message"
+git push
+```
+
+**SCRUM Master:** Before next week & the start of Sprint 2 with week 3's lab, fill out the sprint-1-retrospective and reflect with your team members on your team's work throughout the last two weeks in Sprint 1.
 
 ---
 
