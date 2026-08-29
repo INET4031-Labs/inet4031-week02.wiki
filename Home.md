@@ -30,12 +30,13 @@ rm -rf temp-week02/.git
 mkdir -p week-2
 mv temp-week02/.env.example temp-week02/app temp-week02/README.md week-2/
 cp -r temp-week02/docs/. docs/
+cp temp-week02/scripts/check-week2.sh scripts/
 rm -rf temp-week02
 ```
 
 > **Why remove `temp-week02/.git` before copying anything in?** If you skip that step, you'd end up with a second, independent Git repository nested inside your team's repository. Git would track your team repo but ignore everything inside `temp-week02`, so none of the starter files would actually show up when you check `git status`.
 
-Week-specific files (`.env.example`, `app/`, this week's `README.md`) land in `week-2/`. `docs/` merges into your repo's root-level `docs/` folder alongside Week 1's files, same as every week. You will still write `week-2/docker-compose.yml` and `week-2/nginx.conf` yourself following the steps below — they are not provided.
+Week-specific files (`.env.example`, `app/`, this week's `README.md`) land in `week-2/`. `docs/` and `scripts/` merge into your repo's root-level `docs/` and `scripts/` folders alongside Week 1's files, same as every week. You will still write `week-2/docker-compose.yml` and `week-2/nginx.conf` yourself following the steps below — they are not provided.
 
 ### Sprint 1 Context
 
