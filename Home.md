@@ -20,6 +20,23 @@ In this lab, your team containerizes and operates the incident tracking applicat
 - Docker is running inside the team container (`docker info` returns output without error)
 - Application source code provided by the professor is available at the path specified in lab materials
 
+### Pulling This Week's Starter Content Into Your Team Repo
+
+This repo (`inet4031-week02`) is instructor-provided starter/reference content for Week 2, not something you clone standalone. Pull only what you need into your team's single repo. The System Admin leads this step.
+
+```bash
+git clone https://github.com/INET4031-Labs/inet4031-week02.git temp-week02
+rm -rf temp-week02/.git
+mkdir -p week-2
+mv temp-week02/.env.example temp-week02/app temp-week02/README.md week-2/
+cp -r temp-week02/docs/. docs/
+rm -rf temp-week02
+```
+
+> **Why remove `temp-week02/.git` before copying anything in?** If you skip that step, you'd end up with a second, independent Git repository nested inside your team's repository. Git would track your team repo but ignore everything inside `temp-week02`, so none of the starter files would actually show up when you check `git status`.
+
+Week-specific files (`.env.example`, `app/`, this week's `README.md`) land in `week-2/`. `docs/` merges into your repo's root-level `docs/` folder alongside Week 1's files, same as every week. You will still write `week-2/docker-compose.yml` and `week-2/nginx.conf` yourself following the steps below — they are not provided.
+
 ### Sprint 1 Context
 
 This is async work. The Scrum Master owns the sprint board and keeps it updated. Pull tickets as you work. Coordinate so each role contributes to its section. **No single team member should complete the entire lab.**
@@ -132,6 +149,7 @@ server {
 
 - What order do these services need to start in? Can Nginx come up before Flask is ready? Can Flask connect to PostgreSQL before it finishes initializing? What does `condition: service_healthy` enforce that plain `depends_on` does not?
 - What is the difference between a container being "running" and a container being "healthy"? Why does that distinction matter when one service depends on another?
+- What did you learn about container startup ordering that you did not expect? If you removed `condition: service_healthy` and left only `depends_on: db`, what would change about when Flask starts?
 
 ---
 
@@ -238,6 +256,8 @@ Retrieve incidents after the stack is healthy. The database is empty. This is ex
 
 - What happens to your database data after `docker compose down`? What about `docker compose down -v`? When would each command be appropriate to use?
 - Nginx refers to Flask as `flask:5000` in its configuration. How does Docker resolve the hostname `flask` to an IP address? What would happen if you renamed the Flask service to `api` but forgot to update `nginx.conf`?
+- If your team's container were wiped today, which parts of this stack could be rebuilt automatically from your repo? Which parts would require manual steps, and why?
+- Docker Compose manages containers on one machine. What would break if you needed this application to run across multiple machines? What problem does that create for the PostgreSQL container in particular?
 
 ---
 
@@ -332,6 +352,7 @@ git push origin main
 
 - Where should credentials live in a containerized application? What are the risks of hardcoding them directly in `docker-compose.yml`?
 - If a teammate cloned your repo and ran `docker compose up`, what would they need to provide that is not in the repo? What file should they consult to know exactly what is required?
+- Your `.env` file holds database credentials. Trace the path of those credentials: where are they stored on disk, how do they reach the running container process, and at what points could they be exposed?
 
 ---
 
@@ -360,6 +381,8 @@ docker compose ps
 
 Expected output shows three rows, each with `healthy` in the Status column. If a service shows `starting` after 60 seconds: run `docker compose logs [service-name]`.
 
+**Take a screenshot of `docker compose ps` showing all three services with `healthy` status. Add it to your team's Google Doc.**
+
 #### Validation Check: Nginx Is Reachable on the Mapped Port
 
 ```bash
@@ -368,9 +391,13 @@ curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/
 
 Expected output: `200`. If you see `000` or `Connection refused`: Nginx is not running or the port mapping is wrong.
 
+**Take a screenshot of the `curl` response from the `/health` endpoint. Add it to your team's Google Doc.**
+
 #### Validation Check: Data Persists Across Container Restart
 
 Create a test incident, restart the database container only, retrieve all incidents, and confirm your record is present.
+
+**Take a screenshot of the persistence check: incident created, database container restarted, incident retrieved successfully. Add it to your team's Google Doc.**
 
 #### Validation Check: Ansible Playbook Runs Clean
 
@@ -380,11 +407,15 @@ ansible-playbook -i ansible/inventory ansible/site.yml
 
 Expected: `PLAY RECAP` shows `failed=0` and `unreachable=0` for both plays.
 
+**Take a screenshot of the `ansible-playbook` PLAY RECAP showing `failed=0` for both plays. Add it to your team's Google Doc.**
+
 #### Validation Check: Check Script Passes
 
 ```bash
 ./scripts/check-week2.sh
 ```
+
+**Take a screenshot of `./scripts/check-week2.sh` passing. Add it to your team's Google Doc.**
 
 ---
 
@@ -400,25 +431,6 @@ Expected: `PLAY RECAP` shows `failed=0` and `unreachable=0` for both plays.
 - All validation checks pass
 - `./scripts/check-week2.sh` runs clean inside the container
 - Google Doc updated with Sprint 1 Week 2 reflection answers and Week 2 storage check values
-
-**Screenshot requirements:**
-
-- **Screenshot 1:** `docker compose ps` showing all three services with `healthy` status
-- **Screenshot 2:** `curl` response from the `/health` endpoint
-- **Screenshot 3:** Persistence check: incident created, database container restarted, incident retrieved successfully
-- **Screenshot 4:** `ansible-playbook` PLAY RECAP showing `failed=0` for both plays
-- **Screenshot 5:** `./scripts/check-week2.sh` passing
-
----
-
-### Reflection Questions (Answer in Google Doc)
-
-1. What did you learn about container startup ordering that you did not expect? If you removed `condition: service_healthy` and left only `depends_on: db`, what would change about when Flask starts?
-2. If your team's container were wiped today, which parts of this stack could be rebuilt automatically from your repo? Which parts would require manual steps, and why?
-3. Docker Compose manages containers on one machine. What would break if you needed this application to run across multiple machines? What problem does that create for the PostgreSQL container in particular?
-4. Your `.env` file holds database credentials. Trace the path of those credentials: where are they stored on disk, how do they reach the running container process, and at what points could they be exposed?
-
----
 
 ---
 
