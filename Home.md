@@ -18,7 +18,7 @@ In this lab, your team containerizes and operates the incident tracking applicat
 
 - Week 1 complete: GitHub repo exists, team container is accessible to all members, `ansible/site.yml` is committed and runs clean
 - Docker is running inside the team container (`docker info` returns output without error)
-- Application source code provided by the professor is available at the path specified in lab materials
+- Application source code is provided in `inet4031-week02`'s `app/` directory
 
 ### Pulling This Week's Starter Content Into Your Team Repo
 
@@ -66,13 +66,13 @@ cd inet4031-team-[number]
 mkdir -p week-2/app
 ```
 
-**Step 2.** Place the provided application source code in `week-2/app/`. The professor will specify the exact path or repository URL. Confirm the files are present.
+**Step 2.** Confirm the provided application source code landed in `week-2/app/` as part of the pull step above.
 
 ```bash
 ls week-2/app/
 ```
 
-Expected output includes at minimum: `Dockerfile`, the Flask application file ( `app.py`), and `requirements.txt`. If any of these are missing, check with the professor before continuing.
+Expected output includes at minimum: `Dockerfile`, the Flask application file (`app.py`), `requirements.txt`, and `seed.py` (used later, in Week 9). If any of these are missing, check with the professor before continuing.
 
 **Step 3.** Create `week-2/docker-compose.yml` and copy and paste the following Docker compose file into your repository. Begin with the database service only.
 
