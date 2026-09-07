@@ -1,6 +1,6 @@
 ﻿## Week 2: Building Your Three-Tier Application Stack
 
-**Sprint 1 Async | Due before Sprint 1 Review**
+**Sprint 1 | Due before Sprint 1 Review**
 
 ### Overview
 
@@ -455,6 +455,20 @@ git push
 - All validation checks pass
 - `./scripts/check-week2.sh` runs clean inside the container
 - Google Doc updated with Sprint 1 Week 2 reflection answers and Week 2 storage check values
+
+---
+
+### Sprint Backlog: Preparing for Week 3
+
+Before leaving today, the Scrum Master ensures the following tickets are open:
+
+- Install k3d and kubectl in the team container
+- Create k3d cluster and confirm all nodes show Ready
+- Translate Docker Compose services into Kubernetes manifests (Deployments, Services)
+- Move plaintext credentials into a Kubernetes Secret
+- Set the database Deployment's update strategy to RollingUpdate
+- Add a k3d-setup role to ansible/site.yml
+- Update Google Doc with Week 3 reflections and storage check
 
 ---
 
