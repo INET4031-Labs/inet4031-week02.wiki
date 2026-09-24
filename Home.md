@@ -327,32 +327,7 @@ The `force: no` on the copy task means the playbook will create `.env` from the 
     - app-stack
 ```
 
-**Step 4.** Install the Ansible collection that provides the `docker_compose_v2` module.
-
-```bash
-ansible-galaxy collection install community.docker
-```
-
-**Step 5.** Run the full playbook to confirm both plays execute without error.
-
-```bash
-ansible-playbook -i ansible/inventory ansible/site.yml -K
-```
-> **Why the -K at the end?** Several tasks in this playbook need root/admin privileges: installing packages, managing the Docker service, etc. (that's what become: yes means in the playbook). Ansible needs your sudo password to be allowed to do that, the same way you'd type your password for a regular sudo command in the terminal. `-K` stands for "ask for the BECOME password." It tells Ansible to pause at the start and prompt you for that password, so it can use it whenever a task needs elevated privileges.
-
-> Note: Don't run this as sudo ansible-playbook ... instead. That runs the entire Ansible program as root, which can cause it to look in the wrong place for things like installed collections and break with confusing errors. -K is the correct way to hand Ansible your password only when a specific task needs it.
-
-**What to do when you see BECOME password:**
-
-BECOME password:
-
-Just type your own login password (the same one you use for sudo on this machine) and press Enter. Note that Linux terminals don't show any characters or dots while you type a password. That's normal, it's not frozen. Type it carefully and hit Enter.
-
-If you mistype it, the playbook will fail early with a permissions/authentication error. Just rerun the command and try again. 
-
-Check the `PLAY RECAP` section. Both plays should show `failed=0` and `unreachable=0`.
-
-**Step 6.** Commit all Ansible changes.
+**Step 4.** Commit all Ansible changes.
 
 ```bash
 git add ansible/
@@ -412,16 +387,6 @@ Expected output: `200`. If you see `000` or `Connection refused`: Nginx is not r
 Create a test incident, restart the database container only, retrieve all incidents, and confirm your record is present.
 
 **Take a screenshot of the persistence check: incident created, database container restarted, incident retrieved successfully. Add it to your team's Google Doc.**
-
-#### Validation Check: Ansible Playbook Runs Clean
-
-```bash
-ansible-playbook -i ansible/inventory ansible/site.yml -K
-```
-
-Expected: `PLAY RECAP` shows `failed=0` and `unreachable=0` for both plays.
-
-**Take a screenshot of the `ansible-playbook` PLAY RECAP showing `failed=0` for both plays. Add it to your team's Google Doc.**
 
 #### Validation Check: Check Script Passes
 
