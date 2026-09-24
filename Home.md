@@ -1,4 +1,4 @@
-﻿## Week 2: Building Your Three-Tier Application Stack
+## Week 2: Building Your Three-Tier Application Stack
 
 **Sprint 1 | Due before Sprint 1 Review**
 
@@ -20,6 +20,22 @@ In this lab, your team containerizes and operates the incident tracking applicat
 - Docker is running inside the team container (`docker info` returns output without error)
 - Application source code is provided in `inet4031-week02`'s `app/` directory
 
+### Team Port Assignments
+
+Because of the limitations of the lab environment, your team will get assigned to a port to host your application throughout the semester. If two teams both try to run Nginx on port 8080 at the same time, the second one to start will fail with a "port already in use" error. To avoid this, each team is assigned its own unique port for the rest of the semester. Use this port everywhere this lab says `8080`, in your `.env` file and in every `curl` command.
+
+| Team Number | Assigned HOST_PORT |
+| ----------- | ------------------- |
+| 1           | 8081                 |
+| 2           | 8082                 |
+| 3           | 8083                 |
+| 4           | 8084                 |
+| 5           | 8085                 |
+| 6           | 8086                 |
+| 7           | 8087                 |
+
+Confirm your team's assigned port before starting Part 2. If your team number isn't listed above, check with the professor or TA before continuing.
+
 ### Pulling This Week's Starter Content Into Your Team Repo
 
 This repo (`inet4031-week02`) is instructor-provided starter/reference content for Week 2, not something you clone standalone. Pull only what you need into your team's single repo. The System Admin leads this step.
@@ -40,7 +56,7 @@ Week-specific files (`.env.example`, `app/`, this week's `README.md`) land in `w
 
 ### Sprint 1 Context
 
-This is async work. The Scrum Master owns the sprint board and keeps it updated. Pull tickets as you work. Coordinate so each role contributes to its section. **No single team member should complete the entire lab.**
+The Scrum Master owns the sprint board and keeps it updated. Pull tickets as you work. Coordinate so each role contributes to its section. **No single team member should complete the entire lab.**
 
 - **System Admin:** leads Part 1 (service definition) and Part 3 Ansible addition
 - **Developers:** write and test the Docker Compose file, configure networking and volumes in Part 2
@@ -146,6 +162,8 @@ server {
       - app-network
 ```
 
+> **Note:** `${HOST_PORT:-8080}` means Docker Compose reads the `HOST_PORT` value from your team's `.env` file. Since your team shares a VM with six other teams, this must be set to your team's assigned port (see the Team Port Assignments table above), not the default of 8080. You'll set this in Part 2, Step 2.
+
 **Discussion (answer in Google Doc, Sprint 1 Week 2 section):**
 
 - What order do these services need to start in? Can Nginx come up before Flask is ready? Can Flask connect to PostgreSQL before it finishes initializing? What does `condition: service_healthy` enforce that plain `depends_on` does not?
@@ -175,13 +193,13 @@ volumes:
 cp week-2/.env.example week-2/.env
 ```
 
-Ensure your `.env` has the following contents. If not, then copy and paste it into your file:
+Ensure your `.env` has the following contents. **Replace `HOST_PORT` with your team's assigned port from the Team Port Assignments table above, not 8080.**
 
 ```
 POSTGRES_DB=statustracker
 POSTGRES_USER=appuser
 POSTGRES_PASSWORD=changeme
-HOST_PORT=8080
+HOST_PORT=<your assigned port, e.g. 8083>
 ```
 
 **Step 3.** Start the stack for the first time.
@@ -209,10 +227,10 @@ docker compose logs flask
 docker compose logs nginx
 ```
 
-**Step 6.** Test that data persists across a container restart. First, create a test incident by calling the Flask API through Nginx.
+**Step 6.** Test that data persists across a container restart. First, create a test incident by calling the Flask API through Nginx. **Use your team's assigned port from the table above in place of `8080`.**
 
 ```bash
-curl -X POST http://localhost:8080/incidents \
+curl -X POST http://localhost:<your assigned port>/incidents \
   -H "Content-Type: application/json" \
   -d '{"title": "Persistence check", "status": "open", "description": "this should survive a restart"}'
 ```
@@ -225,10 +243,10 @@ Note the ID value in the response.
 docker compose restart db
 ```
 
-Wait 20 seconds, then retrieve all incidents.
+Wait 20 seconds, then retrieve all incidents. **Again, use your team's assigned port.**
 
 ```bash
-curl http://localhost:8080/incidents
+curl http://localhost:<your assigned port>/incidents
 ```
 
 Your test incident should appear in the response. If it does not, the named volume is not working correctly.
@@ -240,7 +258,7 @@ docker compose down
 docker compose up -d
 ```
 
-After the stack is healthy, retrieve incidents again. Your test incident should still be present.
+After the stack is healthy, retrieve incidents again (same port as above). Your test incident should still be present.
 
 **Step 9.** Observe what happens when you destroy the volume intentionally.
 
@@ -249,7 +267,7 @@ docker compose down -v
 docker compose up -d
 ```
 
-Retrieve incidents after the stack is healthy. The database is empty. This is expected. The `-v` flag removes named volumes along with containers.
+Retrieve incidents after the stack is healthy (same port as above). The database is empty. This is expected. The `-v` flag removes named volumes along with containers.
 
 > **Enterprise Pattern:** In production, `docker compose down -v` is a destructive operation that causes data loss. Operations teams protect against accidental data loss by running database backups before planned downtime and by separating the database lifecycle from the application lifecycle. You will work with backup tooling in Sprint 4.
 
@@ -259,6 +277,7 @@ Retrieve incidents after the stack is healthy. The database is empty. This is ex
 - Nginx refers to Flask as `flask:5000` in its configuration. How does Docker resolve the hostname `flask` to an IP address? What would happen if you renamed the Flask service to `api` but forgot to update `nginx.conf`?
 - If your team's container were wiped today, which parts of this stack could be rebuilt automatically from your repo? Which parts would require manual steps, and why?
 - Docker Compose manages containers on one machine. What would break if you needed this application to run across multiple machines? What problem does that create for the PostgreSQL container in particular?
+- Your team shares a VM with six other teams this semester and had to be assigned a specific port rather than using the default 8080. What does that tell you about the assumption "port 8080" makes when written into application config, and why might a production system avoid hardcoding a port like this at all?
 
 ---
 
@@ -313,7 +332,7 @@ Create `ansible/roles/app-stack/tasks/main.yml`:
   become: yes
 ```
 
-The `force: no` on the copy task means the playbook will create `.env` from the example if it does not exist, but will not overwrite an existing `.env`.
+The `force: no` on the copy task means the playbook will create `.env` from the example if it does not exist, but will not overwrite an existing `.env`. **Because `.env.example` ships with `HOST_PORT=8080` by default, make sure your team's actual `.env` (with your assigned port) already exists in `week-2/` before running the playbook, so this task does not overwrite it.**
 
 **Step 3.** Add the new role to `ansible/site.yml`. Ensure that the newly created role does not have indentations before it and it should be the same level as the baseline environment setup (at the top of the file). Open the file and append a second play below the existing baseline play.
 
@@ -374,19 +393,31 @@ Expected output shows three rows, each showing as `running` in the Status column
 
 #### Validation Check: Nginx Is Reachable on the Mapped Port
 
+**Use your team's assigned port from the Team Port Assignments table, not 8080.**
+
 ```bash
-curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/health
+curl -s -o /dev/null -w "%{http_code}" http://localhost:<your assigned port>/health
 ```
 
-Expected output: `200`. If you see `000` or `Connection refused`: Nginx is not running or the port mapping is wrong.
+Expected output: `200`. If you see `000` or `Connection refused`: Nginx is not running or the port mapping is wrong. If you see a connection error, also double-check you used your team's assigned port and not another team's.
 
 **Take a screenshot of the `curl` response from the `/health` endpoint. Add it to your team's Google Doc.**
 
 #### Validation Check: Data Persists Across Container Restart
 
-Create a test incident, restart the database container only, retrieve all incidents, and confirm your record is present.
+Create a test incident, restart the database container only, retrieve all incidents, and confirm your record is present. Use your team's assigned port for both requests.
 
 **Take a screenshot of the persistence check: incident created, database container restarted, incident retrieved successfully. Add it to your team's Google Doc.**
+
+#### Validation Check: Ansible Playbook Runs Clean
+
+```bash
+ansible-playbook -i ansible/inventory ansible/site.yml -K
+```
+
+Expected: `PLAY RECAP` shows `failed=0` and `unreachable=0` for both plays.
+
+**Take a screenshot of the `ansible-playbook` PLAY RECAP showing `failed=0` for both plays. Add it to your team's Google Doc.**
 
 #### Validation Check: Check Script Passes
 
@@ -398,7 +429,7 @@ chmod +x scripts/check-week2.sh
 **Take a screenshot of `./scripts/check-week2.sh` passing. Add it to your team's Google Doc.**
 
 Ensure everything is pushed to your team's GitHub repository with the following commands:
-```
+```bash
 git add .
 git commit -m "your message"
 git push
@@ -414,7 +445,7 @@ git push
 - `week-2/.env.example` committed
 - `week-2/nginx.conf` committed
 - `.gitignore` updated so `week-2/.env` is excluded
-- `week-2/README.md` committed (explains the stack, how to bring it up, what `.env` values are required)
+- `week-2/README.md` committed (explains the stack, how to bring it up, what `.env` values are required, including your team's assigned `HOST_PORT`)
 - `ansible/site.yml` updated with the `app-stack` role play
 - `ansible/roles/app-stack/tasks/main.yml` committed
 - All validation checks pass
@@ -434,6 +465,3 @@ Before leaving today, the Scrum Master ensures the following tickets are open:
 - Set the database Deployment's update strategy to RollingUpdate
 - Add a k3d-setup role to ansible/site.yml
 - Update Google Doc with Week 3 reflections and storage check
-
----
-
