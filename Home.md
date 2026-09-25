@@ -63,6 +63,8 @@ The Scrum Master owns the sprint board and keeps it updated. Pull tickets as you
 - **QA:** runs all validation checks, is the final approver before deliverables are marked Done
 - **Scrum Master:** keeps the board current, resolves blockers, participates in at least one Part
 
+Every team will have their own preferred workflows. Figure out what works for your team to be productive and efficient towards completing each week's lab. An example workflow is that everyone pinpoints which part they need to work on, then push their changes so it reflects in their main repository, then once the developers, QA, and System Admin are finished with their work, the QA can pull in the latest changes for their repository to then perform the validation checks at the end. The Scrum Master is expected to help out anyone anytime they encounter a blocker during their parts.
+
 ---
 
 ### Part 1: Define Your Services
