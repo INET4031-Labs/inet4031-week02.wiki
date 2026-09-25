@@ -409,16 +409,6 @@ Create a test incident, restart the database container only, retrieve all incide
 
 **Take a screenshot of the persistence check: incident created, database container restarted, incident retrieved successfully. Add it to your team's Google Doc.**
 
-#### Validation Check: Ansible Playbook Runs Clean
-
-```bash
-ansible-playbook -i ansible/inventory ansible/site.yml -K
-```
-
-Expected: `PLAY RECAP` shows `failed=0` and `unreachable=0` for both plays.
-
-**Take a screenshot of the `ansible-playbook` PLAY RECAP showing `failed=0` for both plays. Add it to your team's Google Doc.**
-
 #### Validation Check: Check Script Passes
 
 ```bash
