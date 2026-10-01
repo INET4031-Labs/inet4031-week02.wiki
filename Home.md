@@ -119,7 +119,9 @@ services:
 
 ```yaml
   flask:
-    build: ./app
+    build:
+      context: ./app
+      network: host
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
     depends_on:
@@ -127,6 +129,8 @@ services:
         condition: service_healthy
     networks:
       - app-network
+    ports:
+      - "5000:5000"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
       interval: 10s
