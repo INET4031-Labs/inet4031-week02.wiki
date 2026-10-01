@@ -129,8 +129,6 @@ services:
         condition: service_healthy
     networks:
       - app-network
-    ports:
-      - "5000:5000"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
       interval: 10s
