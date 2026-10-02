@@ -31,7 +31,7 @@ Because of the limitations of the lab environment, your team will get assigned t
 | 3           | 8083                 |
 | 4           | 8084                 |
 | 5           | 8085                 |
-| 6           | 8086                 |
+| 6           | 8080                 |
 | 7           | 8087                 |
 
 Confirm your team's assigned port before starting Part 2. If your team number isn't listed above, check with the professor or TA before continuing.
